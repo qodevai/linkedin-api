@@ -4,12 +4,40 @@ Async Python client for LinkedIn data export API.
 
 ## Installation
 
-```bash
-# From local path
-pip install -e ~/dev/libs/linkedin
+### From GitLab (recommended)
 
-# Or with uv
-uv pip install -e ~/dev/libs/linkedin
+Add to your `pyproject.toml`:
+
+```toml
+dependencies = [
+    "linkedin-client",
+]
+
+[tool.uv.sources]
+linkedin-client = { git = "ssh://git@gitlab.qodev.ai/libs/linkedin.git" }
+```
+
+Then run:
+```bash
+uv sync
+```
+
+### For development
+
+```bash
+git clone git@gitlab.qodev.ai:libs/linkedin.git
+cd linkedin
+make install
+make install-hooks  # Set up pre-commit hooks
+```
+
+## Quick Start
+
+```bash
+make install        # Install dependencies
+make install-hooks  # Set up pre-commit hooks (recommended)
+make check          # Run all quality checks
+make test           # Run tests with coverage
 ```
 
 ## Usage
@@ -21,7 +49,6 @@ import asyncio
 from linkedin import LinkedInClient
 
 async def main():
-    # Using context manager (recommended)
     async with LinkedInClient() as client:
         # Get all connections
         connections = await client.get_connections()
@@ -130,6 +157,52 @@ entry.captured_datetime    # Property: datetime object
 entry.processed_datetime   # Property: datetime object
 ```
 
+## Development
+
+### Available Commands
+
+```bash
+make help           # Show all available commands
+make install        # Install all dependencies
+make install-hooks  # Install pre-commit hooks
+make check          # Run all checks (lint, format, typecheck, typos)
+make test           # Run tests with coverage
+make test-fast      # Run tests without coverage
+make lint           # Lint code with ruff
+make lint-fix       # Auto-fix lint issues
+make format         # Format code with ruff
+make typecheck      # Run type checking with pyright
+make typos          # Check for typos
+make clean          # Clean generated files
+```
+
+### Pre-commit Hooks
+
+Pre-commit hooks run automatically on every commit:
+
+```bash
+make install-hooks  # Install once
+```
+
+Hooks include:
+- YAML/TOML/JSON validation
+- Trailing whitespace removal
+- Ruff linting and formatting
+- Typos spell checking
+
+### Running Checks Manually
+
+```bash
+# Run all checks (recommended before committing)
+make check
+
+# Or run individual checks
+make lint
+make format-check
+make typecheck
+make typos
+```
+
 ## Environment Variables
 
 | Variable | Description |
@@ -139,23 +212,7 @@ entry.processed_datetime   # Property: datetime object
 ## Requirements
 
 - Python 3.11+
-- httpx
-- pydantic
-
-## Development
-
-```bash
-cd ~/dev/libs/linkedin
-
-# Install with dev dependencies
-uv pip install -e ".[dev]"
-
-# Run tests
-pytest
-
-# Lint
-ruff check src/
-```
+- [uv](https://docs.astral.sh/uv/) (for development)
 
 ## License
 
