@@ -2,48 +2,39 @@ stages:
   - lint
   - test
 
-lint:
-  stage: lint
+default:
   image: python:3.11-slim
   before_script:
+    - apt-get update && apt-get install -y --no-install-recommends make libatomic1
     - pip install uv
-  script:
-    - uv run --extra dev ruff check src/ tests/
-    - uv run --extra dev ruff format --check src/ tests/
+    - make install
+
+.rules:
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+lint:
+  stage: lint
+  extends: .rules
+  script:
+    - make lint
+    - make format-check
 
 typecheck:
   stage: lint
-  image: python:3.11-slim
-  before_script:
-    - apt-get update && apt-get install -y --no-install-recommends libatomic1
-    - pip install uv
+  extends: .rules
   script:
-    - uv run --extra dev pyright src/
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - make typecheck
 
 typos:
   stage: lint
-  image: python:3.11-slim
-  before_script:
-    - pip install uv
+  extends: .rules
   script:
-    - uvx typos
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - make typos
 
 test:
   stage: test
-  image: python:3.11-slim
-  before_script:
-    - pip install uv
+  extends: .rules
   script:
-    - uv run --extra dev pytest tests/ -v --cov=linkedin --cov-report=term
-  rules:
-    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
-    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - make test
