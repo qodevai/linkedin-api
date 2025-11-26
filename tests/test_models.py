@@ -1,7 +1,5 @@
 """Tests for Pydantic models."""
 
-import pytest
-
 from linkedin.models import ChangeLogEntry, Connection, Invitation, Message
 
 

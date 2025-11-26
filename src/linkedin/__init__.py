@@ -5,19 +5,16 @@ from .exceptions import APIError, AuthenticationError, LinkedInError, RateLimitE
 from .models import ChangeLogEntry, Connection, Invitation, Message, PaginatedResponse
 
 __all__ = [
-    # Client
-    "LinkedInClient",
-    # Exceptions
-    "LinkedInError",
-    "AuthenticationError",
-    "RateLimitError",
     "APIError",
-    # Models
+    "AuthenticationError",
+    "ChangeLogEntry",
     "Connection",
     "Invitation",
+    "LinkedInClient",
+    "LinkedInError",
     "Message",
-    "ChangeLogEntry",
     "PaginatedResponse",
+    "RateLimitError",
 ]
 
 __version__ = "0.1.0"
