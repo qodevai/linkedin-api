@@ -14,13 +14,35 @@ lint:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
 
+typecheck:
+  stage: lint
+  image: python:3.11-slim
+  before_script:
+    - pip install uv
+  script:
+    - uv run --extra dev pyright src/
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
+typos:
+  stage: lint
+  image: python:3.11-slim
+  before_script:
+    - pip install uv
+  script:
+    - uvx typos
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+
 test:
   stage: test
   image: python:3.11-slim
   before_script:
     - pip install uv
   script:
-    - uv run --extra dev pytest tests/ -v
+    - uv run --extra dev pytest tests/ -v --cov=linkedin --cov-report=term
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
