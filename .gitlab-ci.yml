@@ -6,9 +6,8 @@ test:
   image: python:3.11-slim
   before_script:
     - pip install uv
-    - uv sync --dev
   script:
-    - uv run pytest tests/ -v
+    - uv run --extra dev pytest tests/ -v
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
