@@ -1,6 +1,7 @@
-"""Tests for Pydantic models."""
+"""Tests for Pydantic models and utilities."""
 
 from linkedin.models import ChangeLogEntry, Connection, Invitation, Message
+from linkedin.utils import normalize_linkedin_url
 
 
 class TestConnection:
@@ -42,7 +43,9 @@ class TestInvitation:
     def test_parse_outgoing_invitation(self):
         data = {
             "To": "Jane Smith",
+            "From": "John Doe",
             "inviteeProfileUrl": "https://linkedin.com/in/janesmith",
+            "inviterProfileUrl": "https://linkedin.com/in/johndoe",
             "Message": "Hi Jane, let's connect!",
             "Direction": "OUTGOING",
             "Sent At": "01/15/25, 10:30 AM",
@@ -50,7 +53,9 @@ class TestInvitation:
         inv = Invitation.model_validate(data)
 
         assert inv.to == "Jane Smith"
+        assert inv.from_field == "John Doe"
         assert inv.invitee_profile_url == "https://linkedin.com/in/janesmith"
+        assert inv.inviter_profile_url == "https://linkedin.com/in/johndoe"
         assert inv.message == "Hi Jane, let's connect!"
         assert inv.direction == "OUTGOING"
         assert inv.sent_at == "01/15/25, 10:30 AM"
@@ -58,6 +63,7 @@ class TestInvitation:
     def test_parse_incoming_invitation(self):
         data = {
             "To": "Me",
+            "From": "Someone",
             "inviteeProfileUrl": "https://linkedin.com/in/me",
             "Direction": "INCOMING",
             "Sent At": "01/15/25, 10:30 AM",
@@ -66,6 +72,7 @@ class TestInvitation:
 
         assert inv.direction == "INCOMING"
         assert inv.message is None
+        assert inv.inviter_profile_url is None
 
 
 class TestMessage:
@@ -93,23 +100,39 @@ class TestMessage:
 class TestChangeLogEntry:
     def test_parse_changelog_entry(self):
         data = {
-            "id": "entry-123",
-            "method": "GET",
-            "resourceName": "/connections",
-            "capturedAt": 1705312200000,  # 2024-01-15 10:30:00 UTC
-            "processedAt": 1705312260000,  # 2024-01-15 10:31:00 UTC
+            "id": 2689124505,
+            "method": "ACTION",
+            "resourceName": "invitations",
+            "resourceUri": "invitationsV2",
+            "resourceId": "7410588365093363712",
+            "capturedAt": 1705312200000,
+            "processedAt": 1705312260000,
+            "owner": "urn:li:person:WqK8jWX-9q",
+            "actor": "urn:li:person:WqK8jWX-9q",
+            "activityStatus": "SUCCESS",
+            "activityId": "2e0ffdb4-0a9e-4aed-8c75-14cc6f7c417f",
+            "configVersion": 8,
+            "methodName": "verifyAndCreate",
         }
         entry = ChangeLogEntry.model_validate(data)
 
-        assert entry.id == "entry-123"
-        assert entry.method == "GET"
-        assert entry.resource_name == "/connections"
+        assert entry.id == 2689124505
+        assert entry.method == "ACTION"
+        assert entry.resource_name == "invitations"
+        assert entry.resource_uri == "invitationsV2"
+        assert entry.resource_id == "7410588365093363712"
         assert entry.captured_at == 1705312200000
         assert entry.processed_at == 1705312260000
+        assert entry.owner == "urn:li:person:WqK8jWX-9q"
+        assert entry.actor == "urn:li:person:WqK8jWX-9q"
+        assert entry.activity_status == "SUCCESS"
+        assert entry.activity_id == "2e0ffdb4-0a9e-4aed-8c75-14cc6f7c417f"
+        assert entry.config_version == 8
+        assert entry.method_name == "verifyAndCreate"
 
     def test_datetime_properties(self):
         data = {
-            "id": "entry-123",
+            "id": 123,
             "capturedAt": 1705312200000,
             "processedAt": 1705312260000,
         }
@@ -119,8 +142,43 @@ class TestChangeLogEntry:
         assert entry.processed_datetime is not None
 
     def test_datetime_properties_none(self):
-        data = {"id": "entry-123"}
+        data = {"id": 123}
         entry = ChangeLogEntry.model_validate(data)
 
         assert entry.captured_datetime is None
         assert entry.processed_datetime is None
+
+    def test_minimal_entry(self):
+        """Test that only id is required."""
+        data = {"id": 456}
+        entry = ChangeLogEntry.model_validate(data)
+
+        assert entry.id == 456
+        assert entry.method is None
+        assert entry.resource_name is None
+        assert entry.owner is None
+        assert entry.activity is None
+
+
+class TestNormalizeLinkedInUrl:
+    def test_normalize_url(self):
+        url = "https://www.LinkedIn.com/in/johndoe/"
+        assert normalize_linkedin_url(url) == "https://www.linkedin.com/in/johndoe"
+
+    def test_normalize_removes_trailing_slash(self):
+        url = "https://linkedin.com/in/johndoe///"
+        assert normalize_linkedin_url(url) == "https://linkedin.com/in/johndoe"
+
+    def test_normalize_strips_whitespace(self):
+        url = "  https://linkedin.com/in/johndoe  "
+        assert normalize_linkedin_url(url) == "https://linkedin.com/in/johndoe"
+
+    def test_returns_none_for_non_linkedin_url(self):
+        url = "https://example.com/profile"
+        assert normalize_linkedin_url(url) is None
+
+    def test_returns_none_for_none_input(self):
+        assert normalize_linkedin_url(None) is None
+
+    def test_returns_none_for_empty_string(self):
+        assert normalize_linkedin_url("") is None
