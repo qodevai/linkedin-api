@@ -1,32 +1,28 @@
-# LinkedIn Client
+# qodev-linkedin-api
 
 Async Python client for LinkedIn data export API.
 
 ## Installation
 
-### From GitLab (recommended)
+### From PyPI (recommended)
 
-Add to your `pyproject.toml`:
-
-```toml
-dependencies = [
-    "linkedin-client",
-]
-
-[tool.uv.sources]
-linkedin-client = { git = "ssh://git@gitlab.qodev.ai/libs/linkedin.git" }
+```bash
+pip install qodev-linkedin-api
+# or
+uv add qodev-linkedin-api
 ```
 
-Then run:
+### From GitHub (alternative)
+
 ```bash
-uv sync
+uv add qodev-linkedin-api --source git+ssh://git@github.com/qodevai/linkedin-api.git
 ```
 
 ### For development
 
 ```bash
-git clone git@gitlab.qodev.ai:libs/linkedin.git
-cd linkedin
+git clone git@github.com:qodevai/linkedin-api.git
+cd linkedin-api
 make install
 make install-hooks  # Set up pre-commit hooks
 ```
@@ -173,6 +169,7 @@ make lint-fix       # Auto-fix lint issues
 make format         # Format code with ruff
 make typecheck      # Run type checking with pyright
 make typos          # Check for typos
+make build          # Build package (sdist + wheel)
 make clean          # Clean generated files
 ```
 

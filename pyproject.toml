@@ -1,6 +1,6 @@
 [project]
-name = "linkedin-client"
-version = "0.2.0"
+name = "qodev-linkedin-api"
+version = "0.3.0"
 description = "Async Python client for LinkedIn data export API"
 readme = "README.md"
 authors = [
@@ -27,8 +27,10 @@ dependencies = [
 ]
 
 [project.urls]
-Repository = "https://gitlab.qodev.ai/libs/linkedin"
-Issues = "https://gitlab.qodev.ai/libs/linkedin/-/issues"
+Homepage = "https://github.com/qodevai/linkedin-api"
+Repository = "https://github.com/qodevai/linkedin-api"
+Changelog = "https://github.com/qodevai/linkedin-api/blob/main/CHANGELOG.md"
+Issues = "https://github.com/qodevai/linkedin-api/issues"
 
 [project.optional-dependencies]
 dev = [

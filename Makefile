@@ -1,4 +1,4 @@
-# Makefile for linkedin-client - Development tasks
+# Makefile for qodev-linkedin-api - Development tasks
 # Prerequisites: uv (https://docs.astral.sh/uv/)
 
 .PHONY: help
@@ -83,6 +83,15 @@ typos-fix:
 	@command -v uvx >/dev/null 2>&1 || { echo "uv is required."; exit 1; }
 	uvx typos --write-changes
 
+################
+# Build        #
+################
+
+.PHONY: build
+# Build package (sdist + wheel)
+build:
+	uv build
+
 ##############
 # Cleanup    #
 ##############
@@ -90,6 +99,6 @@ typos-fix:
 .PHONY: clean
 # Clean up generated files
 clean:
-	rm -rf .pytest_cache .ruff_cache .mypy_cache .coverage htmlcov
+	rm -rf .pytest_cache .ruff_cache .mypy_cache .coverage htmlcov dist/
 	find . -type d -name __pycache__ -exec rm -rf {} + 2>/dev/null || true
 	find . -type f -name "*.pyc" -delete
